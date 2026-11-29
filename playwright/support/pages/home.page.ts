@@ -9,8 +9,8 @@ export class HomePage {
   constructor(page: Page) {
     this.page = page
     this.slogan = page.getByText('A Lua é grande demais para ir a pé.')
-    this.rentButton = page.getByRole('button', { name: 'Quero alugar um Rover' })
-    this.lookupButton = page.getByRole('button', { name: 'Consultar minha reserva' })
+    this.rentButton = page.getByTestId('start-rental-link')
+    this.lookupButton = page.getByTestId('start-lookup-link')
   }
 
   async go(): Promise<void> {

@@ -8,7 +8,7 @@ export class HomePage {
 
   constructor(page: Page) {
     this.page = page
-    this.slogan = page.getByText('A Lua é grande demais para ir a pé.')
+    this.slogan = page.getByText('A Lua é grande demais para ir a.')
     this.rentButton = page.getByTestId('start-rental-link')
     this.lookupButton = page.getByTestId('start-lookup-link')
   }

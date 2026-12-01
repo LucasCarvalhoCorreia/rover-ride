@@ -9,38 +9,17 @@
 
 ## Cenários
 
-**Cenário:** Manter o início do totem disponível sem expiração por inatividade  
-*Regra de origem: R17*  
-**Dado** que estou no início do totem  
-**Quando** se passam 90 segundos sem nenhuma interação minha  
-**Então** nenhum aviso de inatividade deve ser exibido  
-**E** eu devo permanecer no início do totem
-
-**Cenário:** Exibir aviso de inatividade após 75 segundos sem interação durante a jornada  
-*Regra de origem: R17*  
+`@B1`
+**Cenário:** Depois de 75 s sem toque aparece "Ainda está aí?" e, sem resposta em 15 s, o Kiosk volta ao início  
+*Regra de origem: RF-41 a RF-43*  
 **Dado** que eu iniciei uma reserva fora do início do totem e estou na etapa de informar meus dados  
 **Quando** se passam 75 segundos sem nenhuma interação minha com o totem  
-**Então** devo ser questionado com o aviso "Ainda está aí?" e contagem regressiva de 15 segundos para continuar ou recomeçar
-
-**Cenário:** Retomar a reserva ao confirmar continuidade durante o aviso de inatividade  
-*Regra de origem: R17, R19*  
-*Hipótese a validar: ao confirmar que deseja continuar no aviso de inatividade, os dados e a etapa atual são preservados e a contagem de 75 segundos reinicia*  
-**Dado** que o aviso de inatividade foi exibido aos 75 segundos enquanto eu preenchia meus dados  
-**Quando** eu confirmo que desejo continuar antes de completar 90 segundos  
-**Então** o aviso deve encerrar  
-**E** eu devo permanecer na etapa de dados com as informações já preenchidas preservadas
-
-**Cenário:** Descartar reserva não confirmada após 90 segundos de inatividade  
-*Regra de origem: R17*  
-**Dado** que eu iniciei uma reserva para o rover Orion e o aviso de inatividade foi exibido aos 75 segundos  
-**Quando** se completam 90 segundos totais sem interação minha  
-**Então** a reserva não confirmada deve ser descartada  
-**E** eu devo retornar ao início do totem  
-**E** o rover Orion deve permanecer disponível no catálogo
+**Então** devo ser questionado com o aviso "Ainda está aí?" e contagem regressiva de 15 segundos para continuar ou recomeçar  
+**Quando** se passam os 15 segundos da contagem sem resposta minha  
+**Então** a reserva não confirmada deve ser descartada e o Kiosk deve retornar ao início
 
 ## Rastreabilidade
 
-| Regra | Cenários |
+| Regra / Requisito | Cenários |
 |---|---|
-| R17 | Manter o início disponível; Exibir aviso após 75 s; Retomar ao continuar; Descartar reserva após 90 s |
-| R19 | Retomar a reserva ao confirmar continuidade durante o aviso de inatividade (hipótese) |
+| RF-41 a RF-43 | `@B1` — Depois de 75 s sem toque aparece "Ainda está aí?" e, sem resposta em 15 s, o Kiosk volta ao início |

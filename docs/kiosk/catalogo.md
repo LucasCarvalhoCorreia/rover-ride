@@ -9,20 +9,16 @@
 
 ## Cenários
 
-**Cenário:** Ordenar a frota por valor crescente da diária e código em caso de empate  
-*Regra de origem: R1*  
-**Dado** que existem os rovers "Tycho XR" (RVR-001, USD 50.00), "Vega S" (RVR-002, USD 52.00) e "Nova X" (RVR-011, USD 52.00) cadastrados  
+`@N01`
+**Cenário:** O catálogo mostra os 10 rovers em ordem crescente de diária  
+*Regra de origem: RF-04, RF-05*  
+**Dado** que existem 10 rovers cadastrados no sistema  
 **Quando** eu acesso o catálogo da frota  
-**Então** os rovers devem ser listados na ordem "Tycho XR", "Vega S" e "Nova X"
+**Então** todos os 10 rovers devem ser listados em ordem crescente de valor da diária, utilizando o código do rover como critério de desempate
 
-**Cenário:** Informar quando não há rovers cadastrados na frota  
-*Regra de origem: R2*  
-**Dado** que não existe nenhum rover cadastrado no sistema  
-**Quando** eu acesso o catálogo da frota  
-**Então** eu devo ser informado de que não há rovers cadastrados disponíveis para exibição
-
-**Cenário:** Impedir a escolha de um rover já reservado  
-*Regra de origem: R3*  
+`@N02`
+**Cenário:** Um rover com reserva confirmada aparece como "Indisponível", sem preço e sem poder ser escolhido  
+*Regra de origem: RF-08*  
 **Dado** que o rover Orion já possui uma reserva confirmada  
 **Quando** eu acesso o catálogo da frota  
 **Então** o rover Orion deve permanecer visível identificado como "Indisponível" e sem valor de diária  
@@ -30,9 +26,7 @@
 
 ## Rastreabilidade
 
-| Regra | Cenários |
+| Regra / Requisito | Cenários |
 |---|---|
-| R1 | Ordenar a frota por valor crescente da diária e código em caso de empate |
-| R2 | Informar quando não há rovers cadastrados na frota |
-| R3 | Impedir a escolha de um rover já reservado |
-| R22, R24 | Pendentes (ver [README.md](README.md): P1, P2, P12) |
+| RF-04, RF-05 | `@N01` — O catálogo mostra os 10 rovers em ordem crescente de diária |
+| RF-08 | `@N02` — Um rover com reserva confirmada aparece como "Indisponível", sem preço e sem poder ser escolhido |

@@ -43,6 +43,13 @@ export function birthDateYearsAgo(years: number, dayOffset = 0): string {
 }
 
 /**
+ * Alias for `birthDateYearsAgo` returning `DD/MM/AAAA` for a given age.
+ */
+export function birthDateForAge(age: number, dayOffset = 0): string {
+  return birthDateYearsAgo(age, dayOffset)
+}
+
+/**
  * Generates an exclusive passport identifier to isolate parallel test scenarios.
  */
 export function generateUniquePassport(prefix = 'BR'): string {

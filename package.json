@@ -6,8 +6,12 @@
   "author": "Lucas Carvalho <lucas.carvalho79@hotmail.com>",
   "license": "MIT",
   "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.10"
+    "@types/node": "^26.6.10",
+    "@types/pg": "^8.23.1",
+    "kysely": "^0.29.9",
+    "pg": "^8.23.1"
   },
   "scripts": {
     "test": "playwright test",

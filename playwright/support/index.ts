@@ -28,6 +28,19 @@ export type App = ReturnType<typeof createApp>
 export const test = base.extend<{ app: App }>({
   app: async ({ page }, use) => {
     await use(createApp(page))
+    await page.evaluate(async () => {
+      const images = Array.from(document.images).filter((img) => img.offsetParent !== null)
+      await Promise.all(
+        images.map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise<void>((resolve) => {
+                img.addEventListener('load', () => resolve(), { once: true })
+                img.addEventListener('error', () => resolve(), { once: true })
+              }),
+        ),
+      )
+    })
   },
 })
 

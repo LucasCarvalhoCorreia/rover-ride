@@ -13,7 +13,7 @@ export class LookupPage {
   constructor(page: Page) {
     this.page = page
     this.heading = page.getByRole('heading', { name: 'Encontre sua reserva' })
-    this.resultHeading = page.getByRole('heading', { name: 'Sua reserva' })
+    this.resultHeading = page.getByRole('heading', { name: 'Sua reserva', exact: true })
     this.searchInput = page.getByLabel('Passaporte ou código da reserva')
     this.searchButton = page.getByRole('button', { name: 'Buscar' })
     this.newSearchButton = page.getByRole('button', { name: 'Nova busca' })

@@ -9,11 +9,13 @@
 
 ## Cenários
 
-**Esquema do Cenário:** Exibir recibo completo com totais conforme a quantidade de diárias  
-*Regra de origem: R5, R11*  
+`@N04`
+**Esquema do Cenário:** A reserva confirmada mostra o recibo completo, com o passaporte em maiúsculas e sem e-mail nem data de nascimento  
+*Regra de origem: RF-24 a RF-28*  
 **Dado** que o rover Orion está disponível com diária de USD 60.00  
-**Quando** eu confirmo a reserva do rover Orion por \<diarias\> com dados válidos  
-**Então** devo receber o recibo com a mensagem "Reserva confirmada!", data e hora, código da reserva, modelo e código do rover, \<diarias\>, diária de USD 60.00, total \<total\>, meu nome sob o rótulo "Piloto", meu passaporte, "Pagamento na retirada" e a orientação de apresentar o código na retirada
+**Quando** eu confirmo a reserva do rover Orion por \<diarias\> com nome "Ana Souza", passaporte "br1234567", e-mail "ana.souza@example.com" e nascimento "14/03/1990"  
+**Então** devo receber o recibo com a mensagem "Reserva confirmada!", data e hora, código da reserva, modelo e código do rover, \<diarias\>, diária de USD 60.00, total \<total\>, "Ana Souza" sob o rótulo "Piloto", passaporte "BR1234567" em maiúsculas, "Pagamento na retirada" e a orientação de apresentar o código na retirada  
+**E** o recibo não deve exibir o e-mail nem a data de nascimento
 
 **Exemplos:**
 
@@ -23,21 +25,9 @@
 | 2 diárias | USD 120.00 |
 | 3 diárias | USD 180.00 |
 
-**Cenário:** Omitir e-mail e data de nascimento no recibo da reserva  
-*Regra de origem: R11*  
-**Dado** que confirmei uma reserva com nome "Ana Souza", passaporte "BR1234567", e-mail "ana.souza@example.com" e nascimento "14/03/1990"  
-**Quando** eu visualizo o recibo da reserva confirmada  
-**Então** o recibo deve exibir "Ana Souza" e "BR1234567"  
-**E** não deve exibir o e-mail nem a data de nascimento
-
-**Cenário:** Concluir a visualização do recibo imediatamente  
-*Regra de origem: R12*  
-**Dado** que eu acabei de confirmar uma reserva e estou visualizando o recibo  
-**Quando** eu concluo a visualização do recibo  
-**Então** eu devo retornar imediatamente ao início do totem
-
-**Cenário:** Retornar automaticamente ao início após 60 segundos no recibo sem aviso de inatividade  
-*Regra de origem: R12, R17*  
+`@B2`
+**Cenário:** O recibo volta sozinho ao início depois de 60 s  
+*Regra de origem: RF-31*  
 **Dado** que eu acabei de confirmar uma reserva e estou visualizando o recibo  
 **Quando** se passam 60 segundos sem que eu conclua manualmente  
 **Então** o aviso de inatividade não deve ser exibido durante essa espera  
@@ -45,8 +35,7 @@
 
 ## Rastreabilidade
 
-| Regra | Cenários |
+| Regra / Requisito | Cenários |
 |---|---|
-| R5, R11 | Exibir recibo completo com totais conforme a quantidade de diárias; Omitir e-mail e data de nascimento no recibo |
-| R12 | Concluir a visualização do recibo imediatamente; Retornar automaticamente ao início após 60 segundos |
-| R17 | Retornar automaticamente ao início após 60 segundos no recibo sem aviso de inatividade |
+| RF-24 a RF-28 | `@N04` — A reserva confirmada mostra o recibo completo, com o passaporte em maiúsculas e sem e-mail nem data de nascimento |
+| RF-31 | `@B2` — O recibo volta sozinho ao início depois de 60 s |

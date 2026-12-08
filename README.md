@@ -1,6 +1,31 @@
-# Rover Ride — Suíte de Testes E2E
+# Rover Ride — Suíte de Testes E2E (Playwright + TypeScript)
 
-Suíte de testes automatizados para o totem de autoatendimento **Rover Ride**, construída com **Playwright + TypeScript** em modelo de caixa-preta.
+Suíte de testes automatizados **End-to-End (E2E)** em abordagem **caixa-preta** para o **Rover Ride**, um totem de autoatendimento (kiosk) para locação de rovers na Lua.
+
+O projeto cobre desde a especificação de requisitos em **Gherkin declarativo** até a automação com **Playwright**, manipulação isolada de massa em **PostgreSQL (Supabase)** via **Kysely**, dados dinâmicos com **Faker** e execução contínua no **GitHub Actions**.
+
+---
+
+## Destaques técnicos
+
+- **Arquitetura PCOM (Page Component Object Model):** Page Objects por tela e componentes reutilizáveis (`Header`, `InactivityModal`, `ReceiptTicket`) injetados pela fixture `{ app }`.
+- **Massa isolada e determinística:** preparação e limpeza direta no PostgreSQL/Supabase via **Kysely** (`db.ts`), com passaportes e códigos únicos gerados com **Faker** para execução paralela sem interferência entre testes.
+- **Controle de relógio (`page.clock`):** validação de regras temporais (inatividade após 75 s / 90 s e retorno automático do recibo em 60 s) sem esperas reais.
+- **Rastreabilidade completa:** 15 cenários (`@N01` a `@N12` + bônus `@B1` a `@B3`) documentados em `docs/kiosk/` e vinculados aos testes por tags.
+- **CI/CD:** pipeline no GitHub Actions com validação de sintaxe em PRs, regressão agendada contra ambiente remoto (Vercel) e publicação de relatórios HTML/JUnit e traces de falha.
+
+---
+
+## Cobertura automatizada (15 cenários)
+
+| Arquivo | Tags | O que valida |
+|---|---|---|
+| `catalog.spec.ts` | `@N01`, `@N02` | Ordenação crescente dos 10 rovers por diária e exibição de rover reservado como `Indisponível` |
+| `days.spec.ts` | `@N03` | Seleção inicial de 1 diária e cálculo de totais para 1, 2 e 3 diárias |
+| `receipt.spec.ts` | `@N04`, `@B2` | Recibo completo (passaporte em maiúsculas, sem e-mail/nascimento) e retorno automático após 60 s |
+| `customer-data.spec.ts` | `@N05`–`@N09` | Indisponibilidade pós-reserva, idade mínima (18 anos), valores-limite, passaporte duplicado e concorrência |
+| `lookup.spec.ts` | `@N10`–`@N12`, `@B3` | Consulta por código/passaporte (case-insensitive e trim), campo obrigatório, reserva cancelada/parcial e prioridade de código |
+| `inactivity.spec.ts` | `@B1` | Aviso `"Ainda está aí?"` após 75 s e retorno ao início após 15 s sem resposta |
 
 ---
 
@@ -8,17 +33,18 @@ Suíte de testes automatizados para o totem de autoatendimento **Rover Ride**, c
 
 ```text
 rover-ride/
-├── .github/workflows/     # tests.yml (CI/CD no GitHub Actions)
+├── .github/workflows/
+│   └── tests.yml              # Pipeline CI/CD (validate, check-env, regression)
 ├── docs/
-│   ├── arquitetura.md     # Etapa 3: arquitetura técnica da suíte
-│   └── kiosk/             # Etapa 1: especificações Gherkin por funcionalidade + README com lacunas
-├── output/                # Etapa 2: relatório e evidências da execução com IA (Playwright MCP)
+│   ├── arquitetura.md         # Arquitetura técnica da suíte
+│   └── kiosk/                 # Especificações Gherkin por funcionalidade
+├── output/                    # Relatórios e evidências PNG da execução exploratória com IA
 ├── playwright/
-│   ├── e2e/               # Specs E2E (*.spec.ts)
-│   └── support/           # Page Objects (PCOM), fixture { app }, db.ts, helpers e types
-├── .env.example           # Modelo de variáveis de ambiente
-├── playwright.config.ts   # Configuração do Playwright
-└── README.md              # Este guia
+│   ├── e2e/                   # Specs E2E (*.spec.ts)
+│   └── support/               # Fixture { app }, Page Objects, db.ts (Kysely), helpers e types
+├── .env.example               # Modelo de variáveis de ambiente
+├── playwright.config.ts       # Configuração central do Playwright
+└── README.md                  # Este guia
 ```
 
 ---
@@ -26,17 +52,17 @@ rover-ride/
 ## Pré-requisitos
 
 - **Node.js** `>= 20.12` (necessário para `process.loadEnvFile()`; CI usa Node 24)
-- **Yarn** (v1)
+- **npm** ou **Yarn** (v1)
 - Aplicação **Rover Ride** em execução local (`http://localhost:3000`) ou publicada na Vercel
 
 ---
 
-## Instalação
+## Instalação e configuração
 
-1. Instale as dependências do projeto:
+1. Instale as dependências:
 
 ```bash
-yarn install
+npm install
 ```
 
 2. Instale o navegador Chromium do Playwright:
@@ -45,55 +71,57 @@ yarn install
 npx playwright install chromium
 ```
 
----
-
-## Configuração de ambiente
-
-1. Crie o arquivo `.env` na raiz a partir do modelo:
+3. Crie o arquivo `.env` na raiz a partir do modelo:
 
 ```bash
 cp .env.example .env
 ```
 
-2. Preencha os valores no `.env` (este arquivo é ignorado pelo Git):
+4. Preencha as variáveis no `.env` (ignorado pelo Git):
 
 - `BASE_URL`: URL da aplicação alvo (ex.: `http://localhost:3000` ou `https://<seu-projeto>.vercel.app`)
 - `DATABASE_URL`: string de conexão do **Session pooler** do Supabase (*Connect → Session pooler*)
 
-> **Atenção:** no GitHub Actions, utilize sempre a string do **Session pooler** (IPv4) em `DATABASE_URL`, pois os runners não possuem suporte a IPv6 para a conexão direta (`db.<ref>.supabase.co`).
+> **Nota de CI:** no GitHub Actions, utilize sempre a string do **Session pooler** (IPv4) em `DATABASE_URL`, pois os runners não possuem conectividade IPv6 para conexão direta (`db.<ref>.supabase.co`).
 
 ---
 
 ## Como rodar a suíte
 
-Listar os testes configurados sem abrir navegador:
+Listar todos os testes sem abrir o navegador:
 
 ```bash
-yarn test:list
+npx playwright test --list
 ```
 
-Executar toda a suíte em modo headless:
+Executar toda a suíte:
 
 ```bash
-yarn test
+npx playwright test
+```
+
+Executar um cenário específico pela tag (ex.: `@N06`):
+
+```bash
+npx playwright test --grep @N06
 ```
 
 Executar um arquivo específico:
 
 ```bash
-npx playwright test playwright/e2e/home.spec.ts
+npx playwright test playwright/e2e/catalog.spec.ts
 ```
 
 Abrir a interface interativa do Playwright:
 
 ```bash
-yarn test:ui
+npx playwright test --ui
 ```
 
 Abrir o relatório HTML após a execução:
 
 ```bash
-yarn report
+npx playwright show-report reports/html
 ```
 
 ---
@@ -102,10 +130,10 @@ yarn report
 
 O workflow [.github/workflows/tests.yml](.github/workflows/tests.yml) executa:
 
-- `validate`: em `push` e `pull_request` (`main` / `master`), validando dependências e imports com `npx playwright test --list`.
-- `check-env` + `regression`: diariamente às 07:00 BRT (`0 10 * * *` UTC) ou manualmente via **Run workflow**, publicando relatório HTML, JUnit e evidências em `test-results/`.
+- `validate`: em `push` e `pull_request` (`main` / `master`), validando dependências e sintaxe com `npx playwright test --list`.
+- `check-env` + `regression`: diariamente às 07:00 BRT (`0 10 * * *` UTC) ou sob demanda via **Run workflow**, publicando relatório HTML, JUnit e evidências em `test-results/`.
 
-Em **Settings → Secrets and variables → Actions** no GitHub, cadastre:
+Em **Settings → Secrets and variables → Actions** no GitHub:
 
 - **Variable:** `BASE_URL`
 - **Secret:** `DATABASE_URL`

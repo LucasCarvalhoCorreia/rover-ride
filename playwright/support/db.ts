@@ -139,3 +139,10 @@ export async function deleteOrderByReservationCode(reservationCode: string): Pro
     .where('reservation_code', '=', reservationCode)
     .execute()
 }
+
+export async function deleteOrdersByPassport(passport: string): Promise<void> {
+  await getDb()
+    .deleteFrom('orders')
+    .where('customer_passport', '=', passport.toUpperCase())
+    .execute()
+}

@@ -4,6 +4,7 @@ import {
   cancelConfirmedOrdersForRover,
   createConfirmedOrderForRover,
   deleteOrderByReservationCode,
+  deleteOrdersByPassport,
 } from '../support/db'
 import { birthDateForAge, generateUniquePassport } from '../support/helpers'
 import type { DaysCount } from '../support/types'
@@ -20,6 +21,7 @@ test.describe('Dados do Cliente e Confirmação', () => {
 
     for (const { model, days } of daysCases) {
       await cancelConfirmedOrdersForRover(model)
+      const passport = generateUniquePassport()
 
       try {
         // Act
@@ -31,7 +33,7 @@ test.describe('Dados do Cliente e Confirmação', () => {
         await app.customerDataPage.submit({
           fullName: faker.person.fullName(),
           email: faker.internet.email(),
-          passport: generateUniquePassport(),
+          passport,
           birthDate: birthDateForAge(25),
         })
 
@@ -44,7 +46,7 @@ test.describe('Dados do Cliente e Confirmação', () => {
         await expect(roverCard).toContainText('Indisponível')
         await expect(app.catalogPage.getRoverLink(model)).toHaveCount(0)
       } finally {
-        await cancelConfirmedOrdersForRover(model)
+        await deleteOrdersByPassport(passport)
       }
     }
   })
@@ -85,7 +87,7 @@ test.describe('Dados do Cliente e Confirmação', () => {
       // Assert (confirmado)
       await expect(app.receiptPage.heading).toBeVisible()
     } finally {
-      await cancelConfirmedOrdersForRover(model)
+      await deleteOrdersByPassport(passport)
     }
   })
 
@@ -137,6 +139,7 @@ test.describe('Dados do Cliente e Confirmação', () => {
           birthDate: validBirthDate,
         })
         await expect(app.receiptPage.heading).toBeVisible()
+        await deleteOrdersByPassport(data.passport)
       }
     } finally {
       await cancelConfirmedOrdersForRover(model)

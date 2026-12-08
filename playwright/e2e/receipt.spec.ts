@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker'
 import { test, expect } from '../support'
-import { cancelConfirmedOrdersForRover } from '../support/db'
+import { cancelConfirmedOrdersForRover, deleteOrdersByPassport } from '../support/db'
 import { birthDateForAge, calculateTotal, formatUsd, generateUniquePassport } from '../support/helpers'
 import type { DaysCount } from '../support/types'
 
@@ -57,7 +57,7 @@ test.describe('Recibo da Reserva', () => {
           await expect(ticket).toContainText(formatUsd(calculateTotal(60, days)))
         }
       } finally {
-        await cancelConfirmedOrdersForRover(model)
+        await deleteOrdersByPassport(passportUpper)
       }
     }
   })
@@ -65,6 +65,7 @@ test.describe('Recibo da Reserva', () => {
   test('O recibo volta sozinho ao início depois de 60s @B2', async ({ app, page }) => {
     // Arrange
     const model = 'Tycho XR'
+    const passport = generateUniquePassport()
     await cancelConfirmedOrdersForRover(model)
     await page.clock.install()
 
@@ -75,7 +76,7 @@ test.describe('Recibo da Reserva', () => {
       await app.customerDataPage.submit({
         fullName: faker.person.fullName(),
         email: faker.internet.email(),
-        passport: generateUniquePassport(),
+        passport,
         birthDate: birthDateForAge(25),
       })
 
@@ -90,7 +91,7 @@ test.describe('Recibo da Reserva', () => {
       await expect(app.inactivityModal.heading).toHaveCount(0)
       await expect(app.homePage.slogan).toBeVisible()
     } finally {
-      await cancelConfirmedOrdersForRover(model)
+      await deleteOrdersByPassport(passport)
     }
   })
 })
